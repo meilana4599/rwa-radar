@@ -1,0 +1,5 @@
+.env
+shots/
+demo/*.wav
+demo/*.mp3
+demo/video-only.mp4
