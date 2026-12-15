@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RWA Radar — Tokenized Real-World Assets on Solana</title>
+<meta name="description" content="RWA Radar tracks tokenized stocks, ETFs, treasuries and commodities on Solana: prices, liquidity, 24h movers and a side-by-side comparison view. Data by CoinGecko and GeckoTerminal (keyless public APIs).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2322c55e' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2322c55e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◉</span>
+    <div>
+      <h1>RWA Radar</h1>
+      <p class="tagline">Tokenized stocks, ETFs &amp; commodities on Solana — live prices, liquidity &amp; movers</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span id="status" class="status">Loading…</span>
+    <button id="refreshBtn" type="button">↻ Refresh</button>
+  </div>
+</header>
+
+<main>
+  <section class="attrib" aria-label="Data attribution">
+    <span>Market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · On-chain pools by <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener">GeckoTerminal</a> · Keyless public APIs, no key required · Not financial advice</span>
+  </section>
+
+  <section class="cards" id="overviewCards" aria-label="Market overview">
+    <div class="card"><span class="card-label">RWA market cap (top 100)</span><span class="card-value" id="ovMcap">—</span><span class="card-sub" id="ovMcapSub">CoinGecko · Real World Assets (RWA)</span></div>
+    <div class="card"><span class="card-label">RWA 24h volume (top 100)</span><span class="card-value" id="ovVol">—</span><span class="card-sub" id="ovVolSub">—</span></div>
+    <div class="card"><span class="card-label">Assets tracked</span><span class="card-value" id="ovCount">—</span><span class="card-sub">stocks · ETFs · treasuries · gold · commodities</span></div>
+    <div class="card"><span class="card-label">Top 24h gainer</span><span class="card-value" id="ovGainer">—</span><span class="card-sub" id="ovGainerSub">—</span></div>
+  </section>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-target="sec-stocks" type="button">Tokenized Stocks</button>
+    <button class="tab" data-target="sec-etf" type="button">ETFs &amp; Treasuries</button>
+    <button class="tab" data-target="sec-gold" type="button">Gold &amp; Commodities</button>
+    <button class="tab" data-target="sec-movers" type="button">24h Movers</button>
+    <button class="tab" data-target="sec-compare" type="button">Compare</button>
+  </nav>
+
+  <section id="sec-stocks" class="panel active">
+    <h2>Tokenized Stocks <span class="src">BackedFi xStocks · CoinGecko</span></h2>
+    <p class="hint">xStocks mirror real equities (NVDA, AAPL, SPY, QQQ…). Price shown is the on-chain token price. Solana liquidity is the summed reserve of the token's top Solana pools (GeckoTerminal).</p>
+    <div class="table-wrap"><table id="tblStocks">
+      <thead><tr><th>#</th><th>Asset</th><th>Price (USD)</th><th>24h</th><th>Market cap</th><th>24h volume</th><th>Solana liquidity</th><th>7d</th></tr></thead>
+      <tbody><tr><td colspan="8" class="loading-cell">Loading tokenized stocks…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section id="sec-etf" class="panel">
+    <h2>Tokenized ETFs &amp; Treasuries <span class="src">CoinGecko</span></h2>
+    <p class="hint">Tokenized ETFs (SPY, QQQ and more) plus tokenized US Treasuries and T-Bills.</p>
+    <div class="table-wrap"><table id="tblEtf">
+      <thead><tr><th>#</th><th>Asset</th><th>Price (USD)</th><th>24h</th><th>Market cap</th><th>24h volume</th><th>7d</th></tr></thead>
+      <tbody><tr><td colspan="7" class="loading-cell">Loading ETFs &amp; treasuries…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section id="sec-gold" class="panel">
+    <h2>Tokenized Gold &amp; Commodities <span class="src">CoinGecko</span></h2>
+    <p class="hint">Gold-backed tokens (PAXG, XAUT, …) and tokenized commodities. PAXG vs XAUT is the closest thing to a live gold reference spread on-chain.</p>
+    <div class="table-wrap"><table id="tblGold">
+      <thead><tr><th>#</th><th>Asset</th><th>Price (USD)</th><th>24h</th><th>Market cap</th><th>24h volume</th><th>7d</th></tr></thead>
+      <tbody><tr><td colspan="7" class="loading-cell">Loading gold &amp; commodities…</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section id="sec-movers" class="panel">
+    <h2>24h Movers <span class="src">across all tracked RWA</span></h2>
+    <div class="movers">
+      <div>
+        <h3>▲ Top gainers</h3>
+        <div class="table-wrap"><table id="tblGainers">
+          <thead><tr><th>Asset</th><th>Price (USD)</th><th>24h</th></tr></thead>
+          <tbody><tr><td colspan="3" class="loading-cell">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div>
+        <h3>▼ Top losers</h3>
+        <div class="table-wrap"><table id="tblLosers">
+          <thead><tr><th>Asset</th><th>Price (USD)</th><th>24h</th></tr></thead>
+          <tbody><tr><td colspan="3" class="loading-cell">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-compare" class="panel">
+    <h2>Compare two assets <span class="src">7-day price, indexed to 100</span></h2>
+    <p class="hint">Pick any two tracked assets. The chart indexes both prices to 100 at the start of the 7-day window, so you can compare their moves directly against each other — each asset is the other's reference.</p>
+    <div class="compare-controls">
+      <label>Asset A
+        <select id="cmpA"></select>
+      </label>
+      <span class="vs">vs</span>
+      <label>Asset B
+        <select id="cmpB"></select>
+      </label>
+    </div>
+    <div class="compare-grid">
+      <div class="chart-wrap"><canvas id="cmpChart" width="860" height="320"></canvas><div id="cmpChartNote" class="chart-note"></div></div>
+      <div class="table-wrap"><table id="tblCompare">
+        <thead><tr><th>Metric</th><th id="cmpHeadA">A</th><th id="cmpHeadB">B</th></tr></thead>
+        <tbody><tr><td colspan="3" class="loading-cell">Select two assets to compare.</td></tr></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>RWA Radar</strong> — built for the Superteam Earn “Long Tail: Analytics, Data &amp; Media with CoinGecko Data” hackathon track.</p>
+  <p>Market data by <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a> · On-chain pool data by <a href="https://www.geckoterminal.com/" target="_blank" rel="noopener">GeckoTerminal</a>. All calls use keyless public endpoints; no API key is stored or sent. Prices are indicative and may lag the underlying reference asset. Not financial advice.</p>
+  <p id="footUpdated">—</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
